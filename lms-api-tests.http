@@ -1,0 +1,781 @@
+### ===========================================================
+### PRN232 LMS API - Full Test Suite
+### Base URL: http://localhost:5000  (Docker)
+###           http://localhost:5169  (dotnet run local - đổi nếu khác)
+### ===========================================================
+
+@baseUrl = http://localhost:5000
+
+### ===========================================================
+### PHẦN 1 - BASIC GET (Lấy danh sách mặc định)
+### ===========================================================
+
+### [1.1] GET tất cả Semester (trang 1, 10 bản ghi)
+GET {{baseUrl}}/api/semesters
+Accept: application/json
+
+###
+
+### [1.2] GET tất cả Student
+GET {{baseUrl}}/api/students
+Accept: application/json
+
+###
+
+### [1.3] GET tất cả Subject
+GET {{baseUrl}}/api/subjects
+Accept: application/json
+
+###
+
+### [1.4] GET tất cả Course
+GET {{baseUrl}}/api/courses
+Accept: application/json
+
+###
+
+### [1.5] GET tất cả Enrollment
+GET {{baseUrl}}/api/enrollments
+Accept: application/json
+
+###
+
+### ===========================================================
+### PHẦN 2 - GET BY ID (404 khi không tìm thấy)
+### ===========================================================
+
+### [2.1] GET Semester theo ID hợp lệ
+GET {{baseUrl}}/api/semesters/1
+Accept: application/json
+
+###
+
+### [2.2] GET Student theo ID hợp lệ
+GET {{baseUrl}}/api/students/1
+Accept: application/json
+
+###
+
+### [2.3] GET Subject theo ID hợp lệ
+GET {{baseUrl}}/api/subjects/1
+Accept: application/json
+
+###
+
+### [2.4] GET Course theo ID hợp lệ
+GET {{baseUrl}}/api/courses/1
+Accept: application/json
+
+###
+
+### [2.5] GET Enrollment theo ID hợp lệ
+GET {{baseUrl}}/api/enrollments/1
+Accept: application/json
+
+###
+
+### [2.6] GET Student ID không tồn tại => 404
+GET {{baseUrl}}/api/students/99999
+Accept: application/json
+
+###
+
+### [2.7] GET Enrollment ID không tồn tại => 404
+GET {{baseUrl}}/api/enrollments/99999
+Accept: application/json
+
+###
+
+### ===========================================================
+### PHẦN 3 - POST (Tạo mới tài nguyên) => 201 Created
+### ===========================================================
+
+### [3.1] POST tạo Semester mới
+POST {{baseUrl}}/api/semesters
+Content-Type: application/json
+
+{
+  "semesterName": "Fall 2026",
+  "startDate": "2026-09-01T00:00:00",
+  "endDate": "2026-12-31T00:00:00"
+}
+
+###
+
+### [3.2] POST tạo Subject mới
+POST {{baseUrl}}/api/subjects
+Content-Type: application/json
+
+{
+  "subjectCode": "SE101",
+  "subjectName": "Software Engineering",
+  "credit": 3
+}
+
+###
+
+### [3.3] POST tạo Course mới (dùng semesterId=1 và subjectId=1)
+POST {{baseUrl}}/api/courses
+Content-Type: application/json
+
+{
+  "courseName": "SE101 - Fall 2026 Class A",
+  "semesterId": 1,
+  "subjectId": 1
+}
+
+###
+
+### [3.4] POST tạo Student mới
+POST {{baseUrl}}/api/students
+Content-Type: application/json
+
+{
+  "fullName": "Nguyen Van A",
+  "email": "nguyenvana@student.edu.vn",
+  "dateOfBirth": "2003-05-10T00:00:00"
+}
+
+###
+
+### [3.5] POST tạo Enrollment mới (studentId=1, courseId=1)
+POST {{baseUrl}}/api/enrollments
+Content-Type: application/json
+
+{
+  "studentId": 1,
+  "courseId": 1,
+  "enrollDate": "2026-09-05T00:00:00",
+  "status": "active"
+}
+
+###
+
+### ===========================================================
+### PHẦN 4 - POST BAD REQUEST (Validation) => 400
+### ===========================================================
+
+### [4.1] POST Semester thiếu SemesterName => 400
+POST {{baseUrl}}/api/semesters
+Content-Type: application/json
+
+{
+  "startDate": "2026-09-01T00:00:00",
+  "endDate": "2026-12-31T00:00:00"
+}
+
+###
+
+### [4.2] POST Student email sai định dạng => 400
+POST {{baseUrl}}/api/students
+Content-Type: application/json
+
+{
+  "fullName": "Tran Thi B",
+  "email": "not-an-email",
+  "dateOfBirth": "2003-01-01T00:00:00"
+}
+
+###
+
+### [4.3] POST Enrollment với Status không hợp lệ => 400
+POST {{baseUrl}}/api/enrollments
+Content-Type: application/json
+
+{
+  "studentId": 1,
+  "courseId": 1,
+  "enrollDate": "2026-09-05T00:00:00",
+  "status": "invalid_status"
+}
+
+###
+
+### [4.4] POST Subject với Credit ngoài range [1-10] => 400
+POST {{baseUrl}}/api/subjects
+Content-Type: application/json
+
+{
+  "subjectCode": "XX999",
+  "subjectName": "Bad Subject",
+  "credit": 99
+}
+
+###
+
+### ===========================================================
+### PHẦN 5 - PUT (Cập nhật tài nguyên) => 200
+### ===========================================================
+
+### [5.1] PUT cập nhật Semester ID=1
+PUT {{baseUrl}}/api/semesters/1
+Content-Type: application/json
+
+{
+  "semesterName": "Spring 2026 - Updated",
+  "startDate": "2026-01-10T00:00:00",
+  "endDate": "2026-05-31T00:00:00"
+}
+
+###
+
+### [5.2] PUT cập nhật Student ID=1
+PUT {{baseUrl}}/api/students/1
+Content-Type: application/json
+
+{
+  "fullName": "Nguyen Van A Updated",
+  "email": "updated@student.edu.vn",
+  "dateOfBirth": "2003-05-10T00:00:00"
+}
+
+###
+
+### [5.3] PUT cập nhật Subject ID=1
+PUT {{baseUrl}}/api/subjects/1
+Content-Type: application/json
+
+{
+  "subjectCode": "SE101-UPD",
+  "subjectName": "Software Engineering (Updated)",
+  "credit": 4
+}
+
+###
+
+### [5.4] PUT cập nhật Course ID=1
+PUT {{baseUrl}}/api/courses/1
+Content-Type: application/json
+
+{
+  "courseName": "SE101 - Updated Class A",
+  "semesterId": 1,
+  "subjectId": 1
+}
+
+###
+
+### [5.5] PUT cập nhật Enrollment ID=1 (đổi status)
+PUT {{baseUrl}}/api/enrollments/1
+Content-Type: application/json
+
+{
+  "studentId": 1,
+  "courseId": 1,
+  "enrollDate": "2026-09-05T00:00:00",
+  "status": "inactive"
+}
+
+###
+
+### [5.6] PUT Semester không tồn tại => 404
+PUT {{baseUrl}}/api/semesters/99999
+Content-Type: application/json
+
+{
+  "semesterName": "Ghost Semester",
+  "startDate": "2026-01-01T00:00:00",
+  "endDate": "2026-06-01T00:00:00"
+}
+
+###
+
+### ===========================================================
+### PHẦN 6 - DELETE => 200 hoặc 404
+### ===========================================================
+
+### [6.1] DELETE Subject (tạo mới trước ở [3.2] để có ID)
+### Thay ID phù hợp với ID vừa tạo
+DELETE {{baseUrl}}/api/subjects/99
+Accept: application/json
+
+###
+
+### [6.2] DELETE Enrollment
+DELETE {{baseUrl}}/api/enrollments/500
+Accept: application/json
+
+###
+
+### [6.3] DELETE Student không tồn tại => 404
+DELETE {{baseUrl}}/api/students/99999
+Accept: application/json
+
+###
+
+### ===========================================================
+### PHẦN 7 - PAGING (Phân trang)
+### ===========================================================
+
+### [7.1] Lấy trang 1, mỗi trang 5 students
+GET {{baseUrl}}/api/students?page=1&size=5
+Accept: application/json
+
+###
+
+### [7.2] Lấy trang 2, mỗi trang 5 students
+GET {{baseUrl}}/api/students?page=2&size=5
+Accept: application/json
+
+###
+
+### [7.3] Lấy trang 3, mỗi trang 5 students
+GET {{baseUrl}}/api/students?page=3&size=5
+Accept: application/json
+
+###
+
+### [7.4] Enrollments - trang 1, size 20
+GET {{baseUrl}}/api/enrollments?page=1&size=20
+Accept: application/json
+
+###
+
+### [7.5] Enrollments - trang 2, size 20
+GET {{baseUrl}}/api/enrollments?page=2&size=20
+Accept: application/json
+
+###
+
+### ===========================================================
+### PHẦN 8 - SEARCH (Tìm kiếm)
+### ===========================================================
+
+### [8.1] Tìm Student theo tên "nguyen"
+GET {{baseUrl}}/api/students?search=nguyen
+Accept: application/json
+
+###
+
+### [8.2] Tìm Student theo email domain
+GET {{baseUrl}}/api/students?search=gmail
+Accept: application/json
+
+###
+
+### [8.3] Tìm Semester theo tên "spring"
+GET {{baseUrl}}/api/semesters?search=spring
+Accept: application/json
+
+###
+
+### [8.4] Tìm Subject theo tên "math"
+GET {{baseUrl}}/api/subjects?search=math
+Accept: application/json
+
+###
+
+### [8.5] Tìm Enrollment theo status "active"
+GET {{baseUrl}}/api/enrollments?search=active
+Accept: application/json
+
+###
+
+### [8.6] Tìm Course theo tên
+GET {{baseUrl}}/api/courses?search=software
+Accept: application/json
+
+###
+
+### ===========================================================
+### PHẦN 9 - SORTING (Sắp xếp)
+### ===========================================================
+
+### [9.1] Sắp xếp Students theo fullName tăng dần
+GET {{baseUrl}}/api/students?sort=fullName
+Accept: application/json
+
+###
+
+### [9.2] Sắp xếp Students theo fullName giảm dần
+GET {{baseUrl}}/api/students?sort=-fullName
+Accept: application/json
+
+###
+
+### [9.3] Sắp xếp Students theo dateOfBirth giảm dần (mới nhất trước)
+GET {{baseUrl}}/api/students?sort=-dateOfBirth
+Accept: application/json
+
+###
+
+### [9.4] Sắp xếp Enrollments theo enrollDate giảm dần
+GET {{baseUrl}}/api/enrollments?sort=-enrollDate
+Accept: application/json
+
+###
+
+### [9.5] Sắp xếp Courses theo courseName tăng dần
+GET {{baseUrl}}/api/courses?sort=courseName
+Accept: application/json
+
+###
+
+### [9.6] Sắp xếp Semesters theo startDate giảm dần
+GET {{baseUrl}}/api/semesters?sort=-startDate
+Accept: application/json
+
+###
+
+### ===========================================================
+### PHẦN 10 - FIELD SELECTION (Chỉ lấy các field cần thiết)
+### ===========================================================
+
+### [10.1] Chỉ lấy studentId và fullName
+GET {{baseUrl}}/api/students?fields=studentId,fullName
+Accept: application/json
+
+###
+
+### [10.2] Chỉ lấy studentId, fullName, email
+GET {{baseUrl}}/api/students?fields=studentId,fullName,email
+Accept: application/json
+
+###
+
+### [10.3] Chỉ lấy enrollmentId và status của Enrollment
+GET {{baseUrl}}/api/enrollments?fields=enrollmentId,status
+Accept: application/json
+
+###
+
+### [10.4] Chỉ lấy semesterId và semesterName
+GET {{baseUrl}}/api/semesters?fields=semesterId,semesterName
+Accept: application/json
+
+###
+
+### [10.5] Chỉ lấy courseId và courseName
+GET {{baseUrl}}/api/courses?fields=courseId,courseName
+Accept: application/json
+
+###
+
+### ===========================================================
+### PHẦN 11 - EXPANSION (Lấy dữ liệu liên quan)
+### ===========================================================
+
+### [11.1] Lấy Enrollments với expand student và course
+GET {{baseUrl}}/api/enrollments?expand=student,course
+Accept: application/json
+
+###
+
+### [11.2] Lấy Enrollments với expand student only
+GET {{baseUrl}}/api/enrollments?expand=student
+Accept: application/json
+
+###
+
+### [11.3] Lấy Courses với expand semester
+GET {{baseUrl}}/api/courses?expand=semester
+Accept: application/json
+
+###
+
+### [11.4] Lấy Students với expand enrollments
+GET {{baseUrl}}/api/students?expand=enrollments
+Accept: application/json
+
+###
+
+### ===========================================================
+### PHẦN 12 - QUERY KẾT HỢP (Search + Sort + Page + Fields + Expand)
+### ===========================================================
+
+### [12.1] Enrollments: search active + sort enrollDate DESC + page1 + size20 + fields + expand
+GET {{baseUrl}}/api/enrollments?search=active&sort=-enrollDate&page=1&size=20&fields=enrollmentId,status&expand=student,course
+Accept: application/json
+
+###
+
+### [12.2] Students: search nguyen + sort fullName + page1 + size5 + fields chọn lọc
+GET {{baseUrl}}/api/students?search=nguyen&sort=fullName&page=1&size=5&fields=studentId,fullName,email
+Accept: application/json
+
+###
+
+### [12.3] Courses: sort courseName + page1 + size10 + expand semester
+GET {{baseUrl}}/api/courses?sort=courseName&page=1&size=10&expand=semester
+Accept: application/json
+
+###
+
+### [12.4] Semesters: search spring + sort startDate DESC + size5
+GET {{baseUrl}}/api/semesters?search=spring&sort=-startDate&size=5
+Accept: application/json
+
+###
+
+### [12.5] Subjects: search math + sort credit DESC + size10
+GET {{baseUrl}}/api/subjects?search=math&sort=-credit&size=10
+Accept: application/json
+
+###
+
+### ===========================================================
+### PHẦN 13 - SUB-RESOURCE ENDPOINTS (Lấy dữ liệu qua quan hệ)
+### ===========================================================
+
+### [13.1] Lấy tất cả Courses thuộc Semester 1
+GET {{baseUrl}}/api/semesters/1/courses
+Accept: application/json
+
+###
+
+### [13.2] Lấy tất cả Students thuộc Semester 1
+GET {{baseUrl}}/api/semesters/1/students
+Accept: application/json
+
+###
+
+### [13.3] Lấy tất cả Enrollments thuộc Semester 1
+GET {{baseUrl}}/api/semesters/1/enrollments
+Accept: application/json
+
+###
+
+### [13.4] Lấy tất cả Students trong Course 1
+GET {{baseUrl}}/api/courses/1/students
+Accept: application/json
+
+###
+
+### [13.5] Lấy tất cả Enrollments trong Course 1
+GET {{baseUrl}}/api/courses/1/enrollments
+Accept: application/json
+
+###
+
+### [13.6] Lấy tất cả Enrollments của Student 1
+GET {{baseUrl}}/api/students/1/enrollments
+Accept: application/json
+
+###
+
+### [13.7] Lấy tất cả Courses của Student 1
+GET {{baseUrl}}/api/students/1/courses
+Accept: application/json
+
+###
+
+### [13.8] Lấy tất cả Semesters của Student 1
+GET {{baseUrl}}/api/students/1/semesters
+Accept: application/json
+
+###
+
+### [13.9] Lấy Students trong Subject 1
+GET {{baseUrl}}/api/subjects/1/students
+Accept: application/json
+
+###
+
+### [13.10] Lấy Enrollments trong Subject 1
+GET {{baseUrl}}/api/subjects/1/enrollments
+Accept: application/json
+
+###
+
+### [13.11] Lấy Courses trong Subject 1
+GET {{baseUrl}}/api/subjects/1/courses
+Accept: application/json
+
+###
+
+### ===========================================================
+### PHẦN 14 - SUB-RESOURCE KẾT HỢP QUERY (Nâng cao)
+### ===========================================================
+
+### [14.1] Enrollments trong Semester 1 + filter status active
+GET {{baseUrl}}/api/semesters/1/enrollments?status=active
+Accept: application/json
+
+###
+
+### [14.2] Enrollments trong Course 1 + sort studentName + page1 size10
+GET {{baseUrl}}/api/courses/1/enrollments?sort=studentName&page=1&size=10
+Accept: application/json
+
+###
+
+### [14.3] Students trong Semester 1 + search nguyen + sort fullName
+GET {{baseUrl}}/api/semesters/1/students?search=nguyen&sort=fullName
+Accept: application/json
+
+###
+
+### [14.4] Students trong Course 1 + paging size5 page1
+GET {{baseUrl}}/api/courses/1/students?page=1&size=5
+Accept: application/json
+
+###
+
+### [14.5] Enrollments của Student 1 trong Semester 1
+GET {{baseUrl}}/api/students/1/enrollments?semesterId=1
+Accept: application/json
+
+###
+
+### [14.6] Students trong Semester 1, Course 2
+GET {{baseUrl}}/api/semesters/1/courses/2/students
+Accept: application/json
+
+###
+
+### [14.7] Enrollments trong Semester 1, Course 2 + filter status pending
+GET {{baseUrl}}/api/semesters/1/courses/2/enrollments?status=pending
+Accept: application/json
+
+###
+
+### ===========================================================
+### PHẦN 15 - LỌC THEO QUERY PARAM (Enrollments filter nâng cao)
+### ===========================================================
+
+### [15.1] Enrollments filter theo courseId=1
+GET {{baseUrl}}/api/enrollments?courseId=1
+Accept: application/json
+
+###
+
+### [15.2] Enrollments filter theo studentId=1
+GET {{baseUrl}}/api/enrollments?studentId=1
+Accept: application/json
+
+###
+
+### [15.3] Enrollments filter theo semesterId=1
+GET {{baseUrl}}/api/enrollments?semesterId=1
+Accept: application/json
+
+###
+
+### [15.4] Enrollments filter theo subjectId=1
+GET {{baseUrl}}/api/enrollments?subjectId=1
+Accept: application/json
+
+###
+
+### [15.5] Enrollments filter theo status=active
+GET {{baseUrl}}/api/enrollments?status=active
+Accept: application/json
+
+###
+
+### [15.6] Enrollments filter status=inactive
+GET {{baseUrl}}/api/enrollments?status=inactive
+Accept: application/json
+
+###
+
+### [15.7] Enrollments filter status=pending
+GET {{baseUrl}}/api/enrollments?status=pending
+Accept: application/json
+
+###
+
+### [15.8] Courses filter theo semesterId=1
+GET {{baseUrl}}/api/courses?semesterId=1
+Accept: application/json
+
+###
+
+### [15.9] Courses filter theo subjectId=1
+GET {{baseUrl}}/api/courses?subjectId=1
+Accept: application/json
+
+###
+
+### [15.10] Courses filter theo studentId=1
+GET {{baseUrl}}/api/courses?studentId=1
+Accept: application/json
+
+###
+
+### ===========================================================
+### PHẦN 16 - SORTING ĐA CỘT (Multi-field sort)
+### ===========================================================
+
+### [16.1] Students sort fullName ASC, dateOfBirth DESC
+GET {{baseUrl}}/api/students?sort=fullName,-dateOfBirth
+Accept: application/json
+
+###
+
+### [16.2] Enrollments sort semesterName ASC, studentName ASC
+GET {{baseUrl}}/api/enrollments?sort=semesterName,studentName
+Accept: application/json
+
+###
+
+### [16.3] Enrollments sort status ASC, enrollDate DESC
+GET {{baseUrl}}/api/enrollments?sort=status,-enrollDate
+Accept: application/json
+
+###
+
+### ===========================================================
+### PHẦN 17 - RESPONSE FORMAT VERIFICATION
+### ===========================================================
+
+### [17.1] Kiểm tra response format thành công - phải có success=true, data, message
+GET {{baseUrl}}/api/semesters/1
+Accept: application/json
+
+###
+
+### [17.2] Kiểm tra response format lỗi 404 - phải có success=false, errors array
+GET {{baseUrl}}/api/semesters/99999
+Accept: application/json
+
+###
+
+### [17.3] Kiểm tra pagination metadata
+### Response phải có data.pagination.page, pageSize, totalItems, totalPages
+GET {{baseUrl}}/api/students?page=1&size=10
+Accept: application/json
+
+###
+
+### [17.4] Kiểm tra 400 Bad Request format
+POST {{baseUrl}}/api/semesters
+Content-Type: application/json
+
+{}
+
+###
+
+### ===========================================================
+### PHẦN 18 - EDGE CASES & STRESS TEST
+### ===========================================================
+
+### [18.1] Page size rất lớn
+GET {{baseUrl}}/api/enrollments?page=1&size=1000
+Accept: application/json
+
+###
+
+### [18.2] Page không tồn tại (vượt quá totalPages)
+GET {{baseUrl}}/api/students?page=9999&size=10
+Accept: application/json
+
+###
+
+### [18.3] Search không có kết quả
+GET {{baseUrl}}/api/students?search=xxxxxxxxxxxxxxxxxx
+Accept: application/json
+
+###
+
+### [18.4] Fields không hợp lệ - xem API xử lý ra sao
+GET {{baseUrl}}/api/students?fields=invalidField,anotherBadField
+Accept: application/json
+
+###
+
+### [18.5] Kết hợp toàn bộ tính năng trong 1 request
+GET {{baseUrl}}/api/enrollments?search=active&sort=-enrollDate,studentName&page=1&size=5&fields=enrollmentId,studentName,status&expand=student,course&status=active&semesterId=1
+Accept: application/json
+
+###

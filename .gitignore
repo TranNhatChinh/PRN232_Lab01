@@ -1,0 +1,69 @@
+## Ignore Visual Studio temporary files, build results, and user settings
+## See https://github.com/github/gitignore/blob/main/VisualStudio.gitignore
+
+# User-specific files
+*.rsuser
+*.suo
+*.user
+*.userosscache
+*.sln.docstates
+
+# User-specific files (MonoDevelop/Xamarin Studio)
+*.userprefs
+
+# Mono auto generated files
+*.pidb
+
+# Build results
+[Dd]ebug/
+[Dd]ebugPublic/
+[Rr]elease/
+[Re]leases/
+x64/
+x86/
+[Aa]rm/
+[Aa]rm64/
+bld/
+[Bb]in/
+[Oo]bj/
+[Log]s/
+[Ff]ormats/
+bin/
+obj/
+
+# Visual Studio 2015/2017/2019/2022 cache directory
+.vs/
+
+# Visual Studio Code
+.vscode/
+
+# Docker
+.dockerignore
+
+# dotnet tools / packages
+*.nupkg
+# NuGet Packages
+**/packages/
+# Project lake files
+project.lock.json
+project.fragment.lock.json
+
+# Rider
+.idea/
+
+# Local History for Visual Studio Code
+.history/
+
+# DB / SQLite
+*.db
+*.db-shm
+*.db-wal
+*.sqlite
+*.sqlite3
+
+# Windows image analyses cache
+Thumbs.db
+ehthumbs.db
+
+# Folder config file
+Desktop.ini
